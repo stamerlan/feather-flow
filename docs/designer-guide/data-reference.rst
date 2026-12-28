@@ -151,6 +151,10 @@ Returned by ``calendar.year()``.
      - iterator
      - (365 or 366 Day objects)
      - Every day in the year, in order.
+   * - ``weeks``
+     - list
+     - (53 or 54 Week objects)
+     - Every week of the year, in order. See `Week`_.
 
 **String representation:** ``{{ year }}`` outputs the year number, for example
 ``2026``.
@@ -193,6 +197,11 @@ Each item in ``year.months``.
      - string
      - ``"2026-01"``
      - Identifier in ``YYYY-MM`` format.
+   * - ``weeks``
+     - list
+     - (4-6 Week objects)
+     - Weeks whose first in-year day falls in this month. Looping over
+       ``month.weeks`` of all months visits every week exactly once.
 
 **String representation:** ``{{ month }}`` outputs the month name, for example
 ``January``.
@@ -296,8 +305,59 @@ Each item in ``month.days`` or in the cells of ``month.table``.
          mandatory.
        * ``"Observance"`` - optional festivity, no paid day off.
 
+   * - ``month``
+     - Month
+     - (Month object)
+     - The month containing this day.
+   * - ``week``
+     - Week
+     - (Week object)
+     - The week containing this day.
+   * - ``prev`` / ``next``
+     - Day or None
+     - (Day object)
+     - Neighbouring days of the same year, ``None`` on Jan 1 / Dec 31.
+
 **String representation:** ``{{ day }}`` outputs the day number, for example
 ``15``.
+
+
+Week
+----
+
+Each item in ``year.weeks`` or ``month.weeks``, also ``day.week``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 10 20 40
+
+   * - Property
+     - Type
+     - Example
+     - Description
+   * - ``value``
+     - int
+     - ``1``
+     - Sequential week number. Week 1 contains January 1.
+   * - ``days``
+     - list
+     - (7 slots)
+     - Day objects ordered like ``calendar.weekdays``. A slot is ``None``
+       when the date belongs to the previous or next year.
+   * - ``id``
+     - string
+     - ``"2027-W01"``
+     - Identifier in ``YYYY-Wnn`` format.
+   * - ``first_day`` / ``last_day``
+     - Day
+     - (Day object)
+     - First and last day of the week inside the year.
+   * - ``prev`` / ``next``
+     - Week or None
+     - (Week object)
+     - Neighbouring weeks of the same year.
+
+**String representation:** ``{{ week }}`` outputs the week number.
 
 
 Linking between pages

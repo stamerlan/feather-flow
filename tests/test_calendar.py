@@ -305,3 +305,55 @@ def test_calendar_without_provider_empty_info():
     months = list(y.months)
     jan1 = next(iter(months[0].days))
     assert jan1.info.is_off_day is None
+
+
+# -- Week --
+
+def test_weeks_cover_every_day_once():
+    """Every day of the year appears in exactly one week, in order."""
+    year = Calendar().year(2027)
+    days = [d for w in year.weeks for d in w.days if d is not None]
+    assert [d.id for d in days] == [d.id for d in year.days()]
+    assert all(len(w.days) == 7 for w in year.weeks)
+
+
+def test_week_padding_and_numbers():
+    """2027 starts on Friday: Monday weeks lead with 4 empty slots."""
+    year = Calendar().year(2027)
+    first = year.weeks[0]
+    assert first.days[:4] == [None] * 4
+    assert first.first_day.id == "2027-01-01"
+    assert first.id == "2027-W01"
+    assert year.weeks[-1].last_day.id == "2027-12-31"
+    assert [int(w) for w in year.weeks] == list(
+        range(1, len(year.weeks) + 1))
+
+
+def test_week_respects_first_weekday():
+    """Sunday-start weeks begin on Sunday."""
+    year = Calendar(firstweekday=6).year(2027)
+    assert year.weeks[0].days[:5] == [None] * 5
+    assert year.weeks[1].first_day.weekday.value == 6
+
+
+def test_month_weeks_partition_year():
+    """month.weeks lists the weeks starting in it, without overlaps."""
+    year = Calendar().year(2027)
+    weeks = [w for m in year.months for w in m.weeks]
+    assert weeks == year.weeks
+    for m in year.months:
+        assert all(w.first_day.month is m for w in m.weeks)
+
+
+def test_day_links():
+    """Days know their month, week and neighbours."""
+    year = Calendar().year(2027)
+    jan1 = year.months[0].days[0]
+    dec31 = year.months[11].days[-1]
+    assert jan1.prev is None and dec31.next is None
+    assert jan1.next.id == "2027-01-02"
+    assert jan1.next.prev is jan1
+    assert jan1.month is year.months[0]
+    assert jan1.week is year.weeks[0]
+    assert year.weeks[0].prev is None and year.weeks[-1].next is None
+    assert year.weeks[0].next is year.weeks[1]
