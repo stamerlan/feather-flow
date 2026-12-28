@@ -34,9 +34,14 @@ HTML/CSS, feed them to **pyplanner**, and get a print-ready PDF.
 Downloads
 ---------
 
-Prebuilt PDFs are generated automatically from the latest ``main`` branch.
-Click a link to download the file directly:
+Prebuilt 2027 PDFs are generated automatically from the latest ``main``
+branch. The 2026 PDFs are no longer rebuilt. Click a link to download the file
+directly:
 
+* `Feather Flow 2027 - Poland <https://github.com/stamerlan/feather-flow/raw/_artifacts/ff-2027-pl.pdf>`_
+* `Feather Flow 2027 - Belarus <https://github.com/stamerlan/feather-flow/raw/_artifacts/ff-2027-by.pdf>`_
+* `Feather Flow 2027 - US <https://github.com/stamerlan/feather-flow/raw/_artifacts/ff-2027-us.pdf>`_
+* `Feather Flow 2027 - Korea <https://github.com/stamerlan/feather-flow/raw/_artifacts/ff-2027-kr.pdf>`_
 * `Feather Flow 2026 - Poland <https://github.com/stamerlan/feather-flow/raw/_artifacts/ff-2026-pl.pdf>`_
 * `Feather Flow 2026 - Belarus <https://github.com/stamerlan/feather-flow/raw/_artifacts/ff-2026-by.pdf>`_
 * `Feather Flow 2026 - US <https://github.com/stamerlan/feather-flow/raw/_artifacts/ff-2026-us.pdf>`_
