@@ -1,0 +1,556 @@
+%% set year = calendar.year(params.year)
+%% set L = params.labels
+%% set bday_id = (year.id ~ "-" ~ params.birthday) if params.birthday else ""
+%% set spots = ("chick", "nest", "peck", "hatch")
+## Dotted rows of the day page, same spacing as the 2026 edition
+%% set day_ruling = (
+  '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
+  ~ '<defs><pattern id="p-day" width="2.116666mm" height="9.058333mm" '
+  ~ 'patternUnits="userSpaceOnUse"><circle cx="1.058333mm" cy="4.5mm" '
+  ~ 'r="0.15875mm" fill="#5c544b"/></pattern></defs>'
+  ~ '<rect width="100%" height="100%" fill="url(#p-day)"/></svg>'
+)
+%% set month_art = (
+  "jan", "feb", "mar", "apr", "may", "jun",
+  "jul", "aug", "sep", "oct", "nov", "dec",
+)
+%% set reviews = (L.best, L.learned, L.proud, L.reached, L.thanks, L.carry)
+%% set areas = (L.area1, L.area2, L.area3, L.area4, L.area5, L.area6)
+
+%% macro art(name, cls="")
+<img class="art {{ cls }}" src="{{ base }}/assets/{{ name }}.png">
+%% endmacro
+
+%% macro hname(day)
+{{- (day.local_name if lang != "en" and day.local_name else day.name) or "" -}}
+%% endmacro
+
+%% macro day_cls(day)
+{%- if day.is_off_day %} off-day{% endif -%}
+{%- if day.id == bday_id %} bday{% endif -%}
+%% endmacro
+
+%% macro arrows(prev, next)
+<span class="arrows">
+  %% if prev
+  <a class="arrow" href="#{{ prev }}">&lsaquo;</a>
+  %% else
+  <span class="arrow disabled">&lsaquo;</span>
+  %% endif
+  %% if next
+  <a class="arrow" href="#{{ next }}">&rsaquo;</a>
+  %% else
+  <span class="arrow disabled">&rsaquo;</span>
+  %% endif
+</span>
+%% endmacro
+
+## Top navigation bar and month tabs shared by all inner pages.
+%% macro chrome(active=none, crumbs=())
+<nav class="topnav">
+  <span class="crumbs">
+    <a href="#{{ year.id }}">{{ year }}</a>
+    %% for label, href in crumbs
+    <a href="#{{ href }}">{{ label }}</a>
+    %% endfor
+  </span>
+  <span class="quick">
+    <a href="#index">{{ L.index }}</a>
+    <a href="#overview">{{ L.glance_short }}</a>
+    <a href="#goals">{{ L.goals }}</a>
+    <a href="#dates">{{ L.dates_short }}</a>
+    <a href="#notes">{{ L.notes }}</a>
+  </span>
+</nav>
+<nav class="tabs">
+  %% for m in year.months
+  <a class="tab{% if active and m.value == active.value %} active{% endif %}"
+     href="#{{ m.id }}">{{ m.short_name }}</a>
+  %% endfor
+  <a class="tab tab-extra" href="#notes">{{ L.notes }}</a>
+</nav>
+%% endmacro
+
+%% macro ruled(n, cls="")
+<div class="ruled {{ cls }}">
+  %% for i in range(n)
+  <div class="ln"></div>
+  %% endfor
+</div>
+%% endmacro
+
+%% macro checklist(n)
+<div class="ruled check">
+  %% for i in range(n)
+  <div class="ln"><span class="egg"></span></div>
+  %% endfor
+</div>
+%% endmacro
+
+%% macro pattern()
+%% set svg = params.patterns | attr(params.page_pattern)
+<div class="pattern">{% if svg %}{{ svg | safe }}{% endif %}</div>
+%% endmacro
+
+%% macro mini_month(month)
+<section class="mini">
+  <a class="mini-name" href="#{{ month.id }}">{{ month }}</a>
+  <table>
+    <tr>
+      <th class="wk">{{ L.week_short }}</th>
+      %% for wd in calendar.weekdays
+      <th{% if wd.is_off_day %} class="off-day"{% endif %}>{{ wd.letter }}</th>
+      %% endfor
+    </tr>
+    %% for row in month.table
+    %% set w = (row | reject("none") | first).week
+    <tr>
+      <td class="wk"><a href="#{{ w.id }}">{{ w }}</a></td>
+      %% for day in row
+      %% if day is not none
+      <td class="{{ day_cls(day) }}"><a href="#{{ day.id }}">{{ day }}</a></td>
+      %% else
+      <td></td>
+      %% endif
+      %% endfor
+    </tr>
+    %% endfor
+  </table>
+</section>
+%% endmacro
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="{{ base }}/assets/cormorant-garamond.css">
+  <link rel="stylesheet" href="{{ base }}/assets/ff-2027.css">
+  %% if lang == "kr"
+  <link rel="stylesheet" href="{{ base }}/assets/noto-serif-kr.css">
+  <link rel="stylesheet" href="{{ base }}/assets/ff-2027-kr.css">
+  %% endif
+</head>
+<body style="--paper: {{ params.paper }};">
+
+  ## Cover - same as the 2026 edition. Opacity forces Chromium to rasterize
+  ## the page, necessary for the reflection effect in the PDF.
+  <div class="page cover" style="filter: opacity(100%);">
+    <img class="background" src="{{ base }}/assets/cover.png">
+    <a class="cover-title" href="#index">
+      {{ params.title }} {{ year }}
+      <div class="cover-title-reflection">{{ params.title }} {{ year }}</div>
+    </a>
+  </div>
+
+  <div class="page" id="index" data-bookmark="{{ L.contents }}">
+    {{ chrome() }}
+    <div class="content">
+      <div class="head">
+        <div>
+          <h1>{{ L.contents }}</h1>
+          <p class="hint">{{ L.how_to }}</p>
+        </div>
+        {{ art("index", "head-art") }}
+      </div>
+      <div class="toc">
+        <a href="#{{ year.id }}"><span>{{ L.year }} {{ year }}</span></a>
+        <a href="#overview"><span>{{ L.glance }}</span></a>
+        <a href="#goals"><span>{{ L.goals_title }} {{ year }}</span></a>
+        <a href="#dates"><span>{{ L.dates }}</span></a>
+        %% if bday_id
+        <a href="#{{ bday_id }}" class="toc-bday">
+          <span>&#9733; {{ L.my_birthday }}</span>
+        </a>
+        %% endif
+        <a href="#notes"><span>{{ L.notes }}</span></a>
+        <a href="#review"><span>{{ year }} {{ L.review }}</span></a>
+      </div>
+      <div class="toc-months">
+        %% for m in year.months
+        <div class="toc-month">
+          <a class="toc-month-name" href="#{{ m.id }}">{{ m }}</a>
+          <a href="#{{ m.id }}">{{ L.calendar }}</a>
+          <a href="#{{ m.id }}-plan">{{ L.plan }}</a>
+          <a href="#{{ m.weeks[0].id if m.weeks else m.days[0].week.id }}">
+            {{ L.week }} {{ m.weeks[0] if m.weeks else m.days[0].week }}
+          </a>
+        </div>
+        %% endfor
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="{{ year.id }}">
+    {{ chrome() }}
+    <div class="content">
+      {{ art("year", "banner banner-year") }}
+      <h1 class="year-title">{{ year }}</h1>
+      <div class="year-grid">
+        %% for m in year.months
+        {{ mini_month(m) }}
+        %% endfor
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="overview" data-bookmark="{{ L.glance }}">
+    {{ chrome(crumbs=[(L.glance, "overview")]) }}
+    <div class="content">
+      <h1 class="page-title">{{ L.glance }}</h1>
+      <table class="glance">
+        <tr>
+          <th></th>
+          %% for m in year.months
+          <th><a href="#{{ m.id }}">{{ m.short_name }}</a></th>
+          %% endfor
+        </tr>
+        %% for n in range(31)
+        <tr>
+          <th>{{ n + 1 }}</th>
+          %% for m in year.months
+          %% if n < m.days | length
+          %% set day = m.days[n]
+          <td class="{{ day_cls(day) }}
+            {%- if day.weekday.is_off_day %} weekend{% endif %}">
+            <a href="#{{ day.id }}">{{ day.weekday.letter }}
+              {%- if day.id == bday_id %} &#9733;{% endif %}</a>
+          </td>
+          %% else
+          <td class="none"></td>
+          %% endif
+          %% endfor
+        </tr>
+        %% endfor
+      </table>
+    </div>
+  </div>
+
+  <div class="page" id="goals" data-bookmark="{{ L.goals_title }} {{ year }}">
+    {{ chrome(crumbs=[(L.goals, "goals")]) }}
+    <div class="content">
+      <div class="head">
+        <h1>{{ L.goals_title }} {{ year }}</h1>
+        {{ art("goals", "head-art") }}
+      </div>
+      <div class="box word">
+        <div class="h">{{ L.word }}</div>
+        {{ ruled(1) }}
+      </div>
+      <div class="grid-2x3">
+        %% for area in areas
+        <div class="box">
+          <div class="h">{{ area }}</div>
+          {{ checklist(6) }}
+        </div>
+        %% endfor
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="dates" data-bookmark="{{ L.dates }}">
+    {{ chrome(crumbs=[(L.dates_short, "dates")]) }}
+    <div class="content">
+      <div class="head">
+        <h1>{{ L.dates }}</h1>
+        {{ art("gift", "head-art") }}
+      </div>
+      <div class="grid-3x4">
+        %% for m in year.months
+        <div class="box">
+          <a class="h" href="#{{ m.id }}">{{ m }}</a>
+          <div class="ruled">
+            %% if bday_id[:7] == m.id
+            <div class="ln bday-line">
+              <a href="#{{ bday_id }}">{{ bday_id[8:] | int }} &middot;
+                {{ L.my_birthday }} &#9733;</a>
+            </div>
+            %% endif
+            %% for i in range(7 if bday_id[:7] != m.id else 6)
+            <div class="ln"></div>
+            %% endfor
+          </div>
+        </div>
+        %% endfor
+      </div>
+    </div>
+  </div>
+
+  %% for month in year.months
+  %% set mi = loop.index0
+  %% set prev_m = year.months[mi - 1].id if mi > 0 else none
+  %% set next_m = year.months[mi + 1].id if mi < 11 else none
+
+  <div class="page" id="{{ month.id }}">
+    {{ chrome(month, [(month, month.id)]) }}
+    <div class="content">
+      {{ art(month_art[mi], "banner") }}
+      <div class="month-title">
+        {{ arrows(prev_m, next_m) }}
+        <h1>{{ month }}</h1>
+        <a class="month-plan-link" href="#{{ month.id }}-plan">
+          {{ L.plan }} &rsaquo;
+        </a>
+      </div>
+      <div class="month-grid">
+        <div class="mg-head wk">{{ L.week_short }}</div>
+        %% for wd in calendar.weekdays
+        <div class="mg-head{% if wd.is_off_day %} off-day{% endif %}">
+          {{ wd.short_name }}
+        </div>
+        %% endfor
+        %% for row in month.table
+        %% set w = (row | reject("none") | first).week
+        <a class="mg-wk" href="#{{ w.id }}">{{ w }}</a>
+        %% for day in row
+        %% if day is not none
+        <div class="mg-day{{ day_cls(day) }}">
+          <a class="mg-num" href="#{{ day.id }}">{{ day }}</a>
+          %% if day.id == bday_id
+          <span class="mg-note bday-note">&#9733; {{ L.birthday }}</span>
+          %% elif day.name
+          <span class="mg-note">{{ hname(day) }}</span>
+          %% endif
+        </div>
+        %% else
+        <div class="mg-day empty"></div>
+        %% endif
+        %% endfor
+        %% endfor
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="{{ month.id }}-plan">
+    {{ chrome(month, [(month, month.id), (L.plan, month.id ~ "-plan")]) }}
+    <div class="content">
+      <div class="head">
+        <h1>{{ month }} <small>{{ L.plan }}</small></h1>
+        {{ art("basket", "head-art small") }}
+      </div>
+      <div class="cols-2 plan-top">
+        <div class="box">
+          <div class="h">{{ L.goals }}</div>
+          {{ checklist(7) }}
+        </div>
+        <div class="box">
+          <div class="h">{{ L.todo }}</div>
+          {{ checklist(7) }}
+        </div>
+      </div>
+      <div class="h">{{ L.habits }}</div>
+      <table class="habits">
+        <tr>
+          <th class="habit-name"></th>
+          %% for day in month.days
+          <th class="{{ day_cls(day) }}">
+            <a href="#{{ day.id }}">{{ day.weekday.letter }}<br>{{ day }}</a>
+          </th>
+          %% endfor
+        </tr>
+        %% for i in range(9)
+        <tr>
+          <td class="habit-name">{% if i == 0 %}{{ L.mood }}{% endif %}</td>
+          %% for day in month.days
+          <td{% if day.weekday.is_off_day %} class="weekend"{% endif %}></td>
+          %% endfor
+        </tr>
+        %% endfor
+      </table>
+      <div class="cols-3 plan-review">
+        %% for label in (L.highlights, L.lessons, L.next_month)
+        <div class="box">
+          <div class="h">{{ label }}</div>
+          {{ ruled(8) }}
+        </div>
+        %% endfor
+      </div>
+    </div>
+  </div>
+
+  %% for week in month.weeks
+  <div class="page" id="{{ week.id }}">
+    {{ chrome(month, [(month, month.id), (L.week ~ " " ~ week, week.id)]) }}
+    <div class="content">
+      <div class="week-title">
+        <h1>{{ L.week }} {{ week }}</h1>
+        <span class="range">
+          {{ week.first_day.month.short_name }} {{ week.first_day }}
+          &ndash;
+          %% if week.last_day.month != week.first_day.month
+          {{ week.last_day.month.short_name }}
+          %% endif
+          {{ week.last_day }}
+        </span>
+        {{ arrows(week.prev.id if week.prev, week.next.id if week.next) }}
+      </div>
+      <div class="week-grid">
+        %% for day in week.days
+        %% if day is not none
+        <div class="box wday{{ day_cls(day) }}">
+          <a class="wday-head" href="#{{ day.id }}">
+            <span class="wday-name">{{ day.weekday }}</span>
+            <span class="wday-num">
+              %% if day.value == 1 or loop.first
+              <small>{{ day.month.short_name }}</small>
+              %% endif
+              {{ day }}
+            </span>
+          </a>
+          %% if day.id == bday_id
+          <div class="wday-note bday-note">&#9733; {{ L.birthday }}</div>
+          %% elif day.name
+          <div class="wday-note">{{ hname(day) }}</div>
+          %% endif
+          {{ ruled(5) }}
+        </div>
+        %% else
+        <div class="box wday empty"></div>
+        %% endif
+        %% endfor
+        <div class="box focus">
+          <div class="h">{{ L.focus }}</div>
+          {{ checklist(4) }}
+          {{ art("week", "focus-art") }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  %% for day in week.days
+  %% if day is not none
+  %% set is_bday = day.id == bday_id
+  <div class="page day{% if is_bday %} bday-page{% endif %}" id="{{ day.id }}">
+    {{ chrome(day.month, [(day.month, day.month.id),
+                          (L.week ~ " " ~ week, week.id),
+                          (day, day.id)]) }}
+    <div class="content">
+      <div class="day-head">
+        <a class="day-num{{ day_cls(day) }}" href="#{{ day.month.id }}">
+          {{- day -}}
+        </a>
+        <div class="day-meta">
+          <div class="day-weekday{{ day_cls(day) }}">{{ day.weekday }}</div>
+          <div class="day-month">
+            <a href="#{{ day.month.id }}">{{ day.month }}</a>
+            <a href="#{{ year.id }}">{{ year }}</a>
+          </div>
+          %% if is_bday
+          <div class="day-holiday bday-note">
+            &#9733; {{ L.birthday }} &#9733;
+          </div>
+          %% elif day.name
+          <div class="day-holiday">{{ hname(day) }}</div>
+          %% endif
+        </div>
+        {{ art("head" ~ day.weekday.value, "day-art") }}
+        <a class="day-week" href="#{{ week.id }}">{{ L.week }} {{ week }}</a>
+        {{ arrows(day.prev.id if day.prev, day.next.id if day.next) }}
+      </div>
+      <div class="day-strip">
+        %% for d in day.month.days
+        <a href="#{{ d.id }}" class="{{ day_cls(d) }}
+          {%- if d.value == day.value %} current{% endif %}">{{ d }}</a>
+        %% endfor
+      </div>
+      %% if is_bday
+      {{ art("birthday", "banner bday-banner") }}
+      %% endif
+      <div class="day-lines">
+        <div class="pattern">{{ day_ruling | safe }}</div>
+        <div class="pattern">{{ day_ruling | safe }}</div>
+        {{ art(spots[day.value % 4], "spot") }}
+      </div>
+      %% if is_bday
+      <a class="letter-link" href="#birthday-letter">
+        {{ L.letter }} &rsaquo;
+      </a>
+      %% endif
+    </div>
+  </div>
+
+  %% if is_bday
+  <div class="page" id="birthday-letter">
+    {{ chrome(day.month, [(day.month, day.month.id), (day, day.id),
+                          (L.letter, "birthday-letter")]) }}
+    <div class="content">
+      <div class="head">
+        <div>
+          <h1>{{ L.letter }}</h1>
+          <p class="hint">{{ L.letter_hint }}</p>
+        </div>
+        {{ art("gift", "head-art") }}
+      </div>
+      {{ ruled(24, "letter") }}
+    </div>
+  </div>
+  %% endif
+  %% endif
+  %% endfor
+  %% endfor
+  %% endfor
+
+  ## Notes index: 48 entries per page in two columns
+  %% set notes_per_index = 48
+  {% macro notes_index_id(n) -%}
+    {{ "notes" if n == 0 else "notes-index-" ~ (n + 1) }}
+  {%- endmacro %}
+  %% set index_pages = range(1, params.notes_pages + 1) | batch(notes_per_index)
+  %% for chunk in index_pages
+  %% set n = loop.index0
+  <div class="page" id="{{ notes_index_id(n) }}"
+    {%- if n == 0 %} data-bookmark="{{ L.notes }}"{% endif %}>
+    {{ chrome(crumbs=[(L.notes, "notes")]) }}
+    <div class="content">
+      <div class="head">
+        <h1>{{ L.notes }}</h1>
+        %% if not loop.first or not loop.last
+        {{ arrows(notes_index_id(n - 1) if not loop.first,
+                  notes_index_id(n + 1) if not loop.last) }}
+        %% endif
+        {{ art("quill", "head-art") }}
+      </div>
+      <div class="notes-index">
+        %% for i in chunk
+        <a href="#notes-{{ i }}"><span>{{ i }}</span><span class="nl"></span>
+          <span>&rsaquo;</span></a>
+        %% endfor
+      </div>
+    </div>
+  </div>
+  %% endfor
+
+  %% for i in range(1, params.notes_pages + 1)
+  <div class="page" id="notes-{{ i }}">
+    {{ chrome(crumbs=[(L.notes, "notes"), (i, "notes-" ~ i)]) }}
+    <div class="content">
+      <div class="week-title">
+        <h1>{{ L.notes }} {{ i }}</h1>
+        <a class="range"
+           href="#{{ notes_index_id((i - 1) // notes_per_index) }}">
+          {{- L.all_notes -}}
+        </a>
+        {{ arrows("notes-" ~ (i - 1) if i > 1,
+                  "notes-" ~ (i + 1) if i < params.notes_pages) }}
+      </div>
+      {{ pattern() }}
+    </div>
+  </div>
+  %% endfor
+
+  <div class="page" id="review" data-bookmark="{{ year }} {{ L.review }}">
+    {{ chrome(crumbs=[(L.review_short, "review")]) }}
+    <div class="content">
+      {{ art("review", "banner banner-review") }}
+      <h1 class="page-title">{{ year }} {{ L.review }}</h1>
+      <div class="grid-2x3">
+        %% for label in reviews
+        <div class="box">
+          <div class="h">{{ label }}</div>
+          {{ ruled(7) }}
+        </div>
+        %% endfor
+      </div>
+    </div>
+  </div>
+</body>
+</html>

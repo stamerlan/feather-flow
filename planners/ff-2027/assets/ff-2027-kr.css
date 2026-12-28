@@ -1,0 +1,13 @@
+.page {
+  font-family: "Noto Serif KR", "Cormorant Garamond", Georgia, system-ui, serif;
+}
+.cover-title {
+  /* Use original font for the cover title */
+  font-family: "Cormorant Garamond", Georgia, system-ui, serif;
+}
+.month-title h1 {
+  letter-spacing: 2mm;
+}
+.mini table, .day-strip {
+  font-size: 9.5pt;
+}

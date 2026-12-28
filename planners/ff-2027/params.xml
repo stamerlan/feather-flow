@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<params>
+  <year type="int" help="Planner year">2027</year>
+  <title help="Cover title (the year is appended)">Feather Flow</title>
+  <paper help="Page background color">#fffefb</paper>
+  <birthday help="Birthday as MM-DD, gets special pages (empty to disable)">
+    09-01
+  </birthday>
+  <notes_pages type="int" help="Number of blank notes pages">96</notes_pages>
+  <page_pattern help="Notes pages (dots, lines, squared, isometric, blank)">
+    dots
+  </page_pattern>
+  <labels help="Page texts, override to translate">
+    <index help="Index link">Index</index>
+    <contents help="Index page title">Contents</contents>
+    <year help="Year link">Year</year>
+    <glance help="Year at a glance title">Year at a glance</glance>
+    <glance_short help="Year at a glance link">Overview</glance_short>
+    <goals help="Goals link">Goals</goals>
+    <goals_title help="Goals page title (the year is appended)">
+      Goals for
+    </goals_title>
+    <word help="Word of the year">Word of the year</word>
+    <area1 help="Goals area 1">Health</area1>
+    <area2 help="Goals area 2">Family &amp; friends</area2>
+    <area3 help="Goals area 3">Work &amp; career</area3>
+    <area4 help="Goals area 4">Money</area4>
+    <area5 help="Goals area 5">Learning</area5>
+    <area6 help="Goals area 6">Fun &amp; travel</area6>
+    <dates help="Important dates title">Birthdays &amp; important dates</dates>
+    <dates_short help="Important dates link">Dates</dates_short>
+    <calendar help="Month calendar link">Calendar</calendar>
+    <plan help="Month plan page title">Plan &amp; review</plan>
+    <week help="Week word">Week</week>
+    <week_short help="Week number column header">wk</week_short>
+    <todo help="To do list">To do</todo>
+    <habits help="Habit tracker">Habit tracker</habits>
+    <mood help="Mood row">Mood</mood>
+    <highlights help="Month review box 1">Highlights</highlights>
+    <lessons help="Month review box 2">Lessons</lessons>
+    <next_month help="Month review box 3">Next month</next_month>
+    <focus help="Week focus box">Week focus</focus>
+    <notes help="Notes">Notes</notes>
+    <all_notes help="Link back to notes index">All notes</all_notes>
+    <review help="Year review title (the year is prepended)">in review</review>
+    <review_short help="Year review link">Review</review_short>
+    <best help="Year review box 1">Best moments</best>
+    <learned help="Year review box 2">What I learned</learned>
+    <proud help="Year review box 3">Proud of</proud>
+    <reached help="Year review box 4">Goals reached</reached>
+    <thanks help="Year review box 5">Thank you to</thanks>
+    <carry help="Year review box 6">Carry into next year</carry>
+    <birthday help="Birthday greeting">Happy Birthday!</birthday>
+    <my_birthday help="Birthday entry">My birthday</my_birthday>
+    <letter help="Birthday letter page">A letter to myself</letter>
+    <letter_hint help="Birthday letter subtitle">
+      to be read on my next birthday
+    </letter_hint>
+    <how_to help="Index page hint">
+      Tap with a finger: dates, week numbers, tabs and arrows are links.
+    </how_to>
+  </labels>
+  <patterns help="SVG notes patterns, scaled to the notes area">
+    <dots help="Dot grid, 5 mm"><![CDATA[
+      <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <defs>
+          <pattern id="p-dots" width="5mm" height="5mm"
+                   patternUnits="userSpaceOnUse">
+            <circle cx="2.5mm" cy="2.5mm" r="0.6" fill="#a9a094"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#p-dots)"/>
+      </svg>
+    ]]></dots>
+    <lines help="Ruled lines, 7 mm"><![CDATA[
+      <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <defs>
+          <pattern id="p-lines" width="10mm" height="7mm"
+                   patternUnits="userSpaceOnUse">
+            <line x1="0" y1="7mm" x2="10mm" y2="7mm"
+                  stroke="#d8d0c4" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#p-lines)"/>
+      </svg>
+    ]]></lines>
+    <squared help="Square grid, 5 mm"><![CDATA[
+      <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <defs>
+          <pattern id="p-squared" width="5mm" height="5mm"
+                   patternUnits="userSpaceOnUse">
+            <path d="M 18.9 0 L 0 0 0 18.9" fill="none"
+                  stroke="#e2dbd0" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#p-squared)"/>
+      </svg>
+    ]]></squared>
+    <isometric help="Isometric dot grid"><![CDATA[
+      <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <defs>
+          <pattern id="p-iso" width="10mm" height="8.66mm"
+                   patternUnits="userSpaceOnUse">
+            <circle cx="0" cy="0" r="0.7" fill="#b4ab9f"/>
+            <circle cx="10mm" cy="0" r="0.7" fill="#b4ab9f"/>
+            <circle cx="5mm" cy="4.33mm" r="0.7" fill="#b4ab9f"/>
+            <circle cx="0" cy="8.66mm" r="0.7" fill="#b4ab9f"/>
+            <circle cx="10mm" cy="8.66mm" r="0.7" fill="#b4ab9f"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#p-iso)"/>
+      </svg>
+    ]]></isometric>
+    <blank type="str" help="No pattern"/>
+  </patterns>
+</params>
