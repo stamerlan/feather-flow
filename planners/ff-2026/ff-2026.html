@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="{{ base }}/assets/ff-2026-kr.css">
   %% endif
 </head>
-<body>
+<body{% if params.yellow_bg %} class="yellow-bg"{% endif %}>
   ## Set opacity to enforce Chromium to rasterize page. Necessary for correct
   ## reflection effect in generated PDF.
   <div class="page" style="filter: opacity(100%);">
