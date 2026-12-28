@@ -14,18 +14,22 @@ from .tracker import tracker
 
 
 def _add_pdf_bookmarks(
-    pdf_bytes: bytes, page_ids: list[str | None], calendar: Calendar
+    pdf_bytes: bytes, page_ids: list[str | None], calendar: Calendar,
+    titles: list[str | None] | None = None,
 ) -> bytes:
     """Build year and month bookmarks from page IDs.
 
     Scans *page_ids* for year (``YYYY``) and month (``YYYY-MM``) entries,
     resolves localized month names via *calendar*, and calls
-    :func:`add_bookmarks` to insert a two-level outline.
+    :func:`add_bookmarks` to insert a two-level outline. Pages with a title in
+    *titles* (from the ``data-bookmark`` attribute) get a top-level bookmark
+    placed in page order among the years.
 
     :param pdf_bytes: Raw PDF content.
     :param page_ids: List of page IDs extracted from the HTML.
     :param calendar: :class:`~pyplanner.calendar.Calendar` instance used for
         resolving localized month names.
+    :param titles: Optional bookmark title per page, ``None`` for no bookmark.
     :returns: PDF bytes with bookmarks added.
     """
     years: list[tuple[str, int]] = []
@@ -53,8 +57,9 @@ def _add_pdf_bookmarks(
         except ValueError:
             continue
 
-    if years:
-        pdf_bytes = add_bookmarks(pdf_bytes, years)
+    top = years + [(t, nr) for nr, t in enumerate(titles or []) if t]
+    if top:
+        pdf_bytes = add_bookmarks(pdf_bytes, sorted(top, key=lambda i: i[1]))
     for yr, items in sorted(months.items()):
         pdf_bytes = add_bookmarks(pdf_bytes, items, parent=[yr])
     return pdf_bytes
@@ -163,10 +168,10 @@ class Planner:
                 page.route("file://**/*", _asset_route)
                 page.set_content(html, wait_until="load")
                 page.evaluate("() => document.fonts.ready")
-                page_ids: list[str | None] = page.evaluate(
+                pages: list[list[str | None]] = page.evaluate(
                     "() => Array.from("
                     "document.querySelectorAll('.page'))"
-                    ".map(element => element.id || null)"
+                    ".map(e => [e.id || null, e.dataset.bookmark || null])"
                 )
             with tracker().job("Print page to PDF"):
                 pdf = page.pdf(print_background=True, prefer_css_page_size=True)
@@ -174,6 +179,9 @@ class Planner:
             browser.close()
 
         with tracker().job("Add bookmarks"):
-            pdf = _add_pdf_bookmarks(pdf, page_ids, self.calendar)
+            pdf = _add_pdf_bookmarks(
+                pdf, [p[0] for p in pages], self.calendar,
+                [p[1] for p in pages],
+            )
 
         return bytes(pdf)

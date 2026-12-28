@@ -388,6 +388,13 @@ Set it as the ``id`` of a ``.page`` div, then link to it with ``#``:
 
    <a href="#2026-01-15">15</a>
 
+Year and month pages get PDF bookmarks automatically. Any other page can be
+added to the PDF outline with a ``data-bookmark`` attribute:
+
+.. code-block:: html
+
+   <div class="page" id="notes" data-bookmark="Notes">
+
 
 WeekDay
 -------
